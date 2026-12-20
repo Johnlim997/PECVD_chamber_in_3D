@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PECVD chamber in 3D</title>
+<meta name="claude:search" content="An interactive learning page on growing a silicon nitride film by plasma deposition. Turn a 3D cutaway chamber, step through animated chemistry from silane and nitrogen to a bonded Si–N layer, type a recipe to see wafers per hour, and explore pressure, film density, X-ray density checks and four SPTS processes. Dark plum with glowing pink plasma.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17101f);--ink:light-dark(#1d1428,#f3ecf8);--mute:light-dark(#5d5269,#bfb0cb);--soft:light-dark(#f3edf7,#241a30);--line:light-dark(#cdbfd9,#57456b);--hot:light-dark(#c01f6e,#ff7fb6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,48px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2{font-weight:700;line-height:1.1;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h1{font-size:clamp(30px,3.6vw,42px)}h2{font-size:26px}p{margin:0 0 12px;max-width:66ch}
+small,.small{font-size:14px;color:var(--mute)}
+button{font:600 15px Figtree,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--hot)}button[aria-pressed=true],button[aria-current=step]{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#1d1428)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}a{color:var(--hot)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+
+<style>
+.top{padding-bottom:18px}.top p{margin:0}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);background:#1c0e2b;color:#fff}
+#stage{position:relative;height:min(70vh,620px);min-height:400px;overflow:hidden;touch-action:pan-y;cursor:grab}
+#stage canvas{display:block}
+.tag{position:absolute;left:0;top:0;font-size:14px;font-weight:600;background:#fff;color:#1d1428;padding:3px 9px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.views{position:absolute;left:14px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap}
+.views button{background:#1c0e2b;color:#fff;border-color:#7c5f97}.views button[aria-pressed=true]{background:#ff8fc0;border-color:#ff8fc0;color:#1d1428}
+.side{background:#2a1440;padding:26px clamp(18px,2.4vw,34px);display:flex;flex-direction:column;--mute:#cdbbdc;--hot:#ff8fc0}
+.side p{font-size:17px}.why{color:#e9dbf3}.why b{color:var(--hot)}
+.gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;margin-top:auto;padding-top:16px;border-top:1px solid #6b4c88}
+.gauges b{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
+.rail{display:flex;gap:8px;overflow-x:auto;padding:14px max(4vw,16px);background:var(--soft)}.rail button{flex:none}
+@media(max-width:820px){.main{grid-template-columns:minmax(0,1fr)}#stage{height:54vh;min-height:360px}.side{min-height:400px}}
+</style>
+<header class="band top"><div class="in"><h1>How a silicon nitride film is grown, in 3D</h1>
+<p>Watch the process in a generic plasma deposition (PECVD) chamber, then see the chemistry that builds the film. Drag the picture to turn it, or pick a step.</p><p class="small" style="margin-top:6px">Semiconductor notes ·</p></div></header>
+<nav class="rail" id="rail" aria-label="Process steps"></nav>
+<section class="main">
+<div id="stage"><div class="views" id="views"></div></div>
+<div class="side"><div aria-live="polite"><h2 id="st"></h2><p id="sb"></p><p class="why" id="sw"></p><p><a id="toChem" href="#chemistry">See the chemistry</a></p></div>
+<div class="gauges"><div><small>Chamber pressure</small><b id="gp"></b></div><div><small>Wafer temperature</small><b id="gt"></b></div><div><small>Plasma</small><b id="gr"></b></div><div><small>Film thickness</small><b id="gf"></b></div></div></div>
+</section>
+
+<style>
+.low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,60px)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.form label{font-weight:600;font-size:15px}.form input{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:600 17px Figtree,system-ui;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.form small{font-weight:400;display:block}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0 12px}.big b{display:block;font-size:clamp(25px,3vw,34px);line-height:1.1}.big div:last-child b{color:var(--hot)}
+.time{display:grid;gap:8px;margin:18px 0}.time div{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.time i{display:block;height:20px;border-radius:4px;background:light-dark(#9a8ba8,#8d7b9e)}.time .d i{background:var(--hot)}.time span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.low{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+.chem{background:#2a1440;color:#fff;color-scheme:dark;--hot:#ff8fc0;--mute:#cdbbdc}
+.cg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(22px,3vw,44px);align-items:center;margin-top:18px}
+#cc{width:100%;display:block;border-radius:14px;background:#1c0e2b}
+.cs{display:flex;flex-wrap:wrap;gap:8px}.cs button{background:transparent;color:#fff;border-color:#7c5f97}.cs button[aria-pressed=true]{background:#ff8fc0;border-color:#ff8fc0;color:#1d1428}
+.eq{font-size:clamp(19px,2vw,23px);font-weight:700;line-height:1.35;color:#ffd166;margin:0 0 14px}
+.cg h3{font-size:24px;line-height:1.2;margin:0 0 10px}.ct{min-height:310px}
+@media(max-width:820px){.cg{grid-template-columns:minmax(0,1fr)}.ct{min-height:340px}}
+</style>
+<section class="band chem" id="chemistry"><div class="in"><h2>How silane and nitrogen become Si–N</h2>
+<p>The plasma breaks the gases into reactive pieces. The bonding then happens on the wafer surface.</p>
+<div class="cs" id="cs"></div>
+<div class="cg"><canvas id="cc" role="img" aria-label="Animation of the selected reaction step"></canvas>
+<div class="ct" aria-live="polite"><h3 id="ch"></h3><p class="eq" id="ce"></p><p id="cb"></p><p id="cq" style="color:#e9dbf3"></p><button id="cn"></button></div></div>
+<p class="small" style="margin:16px 0 0">Violet is silicon, teal is nitrogen, white is hydrogen, yellow is an electron. These are the main steps, simplified: real plasmas also make SiH₂, NHₓ and ions.</p>
+</div></section>
+<section class="band"><div class="in low">
+<div><h2>Change the recipe</h2>
+<div class="form">
+<label for="sil">Silane flow <small>(10–100 %)</small><input id="sil" type="number" inputmode="decimal" min="10" max="100" value="35"></label>
+<label for="pow">Plasma power <small>(10–100 %)</small><input id="pow" type="number" inputmode="decimal" min="10" max="100" value="60"></label>
+<label for="prs">Pressure <small>(0.5–5 Torr)</small><input id="prs" type="number" inputmode="decimal" min="0.5" max="5" step="0.1" value="1"></label>
+<label for="thk">Film wanted <small>(50–2000 nm)</small><input id="thk" type="number" inputmode="decimal" min="50" max="2000" step="50" value="500"></label>
+<label for="oth">All other steps <small>(30–300 s per wafer)</small><input id="oth" type="number" inputmode="decimal" min="30" max="300" value="102"></label>
+</div>
+<p id="say" aria-live="polite" style="font-weight:600"></p>
+<p class="small">Growth rate comes from a simplified teaching model, not process data.</p></div>
+<div><h2>Faster growth is only part of throughput</h2>
+<div class="big"><div><small>Growth rate</small><b id="or"></b></div><div><small>One chamber makes</small><b id="ow"></b></div></div>
+<div class="time" id="time"></div><p id="tip"></p><p class="small" style="margin:0">Times are assumed examples for one wafer at a time, with no overlapping steps. Clean time is shared out per wafer.</p></div>
+</div></section>
+<style>
+.ideas{background:var(--soft)}.ideas .cs button{background:var(--bg);color:var(--ink);border-color:var(--line)}.ideas .cs button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:light-dark(#fff,#1d1428)}
+.wk{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);margin-top:18px;border-radius:16px;overflow:hidden;background:var(--bg)}
+.wk figure{margin:0;background:#1c0e2b;color:#d9cbe5;padding:22px;display:flex;flex-direction:column;justify-content:center}.wk figcaption{font-size:14px;text-align:center}
+#plot svg{display:block;width:100%;height:auto}#plot text{font:17px Figtree,system-ui,sans-serif;fill:#efe6f7}#plot .mint{fill:#6fe3ee;font-weight:700}#plot .big{font-size:34px;font-weight:700}#plot .dim{fill:#c3b2d3;font-size:15px}
+.wt{padding:clamp(20px,3vw,36px);align-self:center}.wt h3{font-size:25px;line-height:1.15;margin:0 0 10px}
+.options{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.wt .options button[aria-pressed=true]{background:var(--hot)}
+.wt label{display:block;font-weight:600;margin:12px 0}.wt label span{float:right;color:var(--hot)}.wt input{display:block;width:100%;height:44px;accent-color:var(--hot)}
+.insight{background:var(--soft);border-radius:10px;padding:13px 16px;margin-top:14px}.insight b{display:block;color:var(--hot)}
+@media(max-width:820px){.wk{grid-template-columns:minmax(0,1fr)}.wk figure{padding:14px 8px}#plot text{font-size:20px}#plot .dim{font-size:17px}}
+</style>
+<section class="band ideas"><div class="in"><h2>The ideas around it</h2><div class="cs" id="steps2"></div>
+<div class="wk"><figure><div id="plot"></div><figcaption id="caption"></figcaption></figure>
+<div class="wt"><h3 id="heading"></h3><div id="desc"></div><div id="controls"></div><div class="insight" id="take" aria-live="polite"></div></div></div></div></section>
+<footer class="band"><div class="in small"><p style="max-width:none;margin:0">Independent learning project by John. No customer data or actual equipment settings are used. Generic chamber, not a KLA or SPTS design, and not affiliated with or endorsed by KLA. Not to scale. KLA’s SPTS Delta is a commercial example of a PECVD system; its brochure lists deposition below 250 °C for packaging.</p><p style="max-width:none;margin:10px 0 0">Sources: <a href="https://www.kla.com/wp-content/uploads/KLA-SPTS-Processes-for-Advanced-Packaging.pdf">KLA, SPTS processes for advanced packaging</a> · <a href="https://pure.tue.nl/ws/files/1882315/Metis202317.pdf">Kessels et al., silicon nitride growth</a> · <a href="https://pubs.rsc.org/en/content/articlehtml/2017/cp/c6cp05395e">Reactions in silicon–nitrogen plasma</a></p></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},span=(t,a,b)=>ease((t-a)/(b-a));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const S=[
+ {n:'Load',d:6,v:'all',t:'Load the wafer',b:'A robot blade carries the wafer in through a slot. Three lift pins take it, and the blade backs out.',w:'The chamber stays under vacuum. Letting air in would add moisture and particles.',tags:['wafer','blade']},
+ {n:'Pump and heat',d:5,v:'all',t:'Pump down and heat',b:'The slot closes and the pins lower the wafer onto a heated platen. The pump removes leftover gas.',w:'Heat helps surface reactions and film quality. Packaging wafers limit how hot it can go.',tags:['platen','pump']},
+ {n:'Gas in',d:6,v:'gap',t:'Let the gases in',b:'Silane (SiH₄) and nitrogen (N₂) spread through the showerhead. The throttle valve holds the pressure steady.',w:'The many small holes feed the whole wafer evenly, which helps uniformity.',tags:['shower','wafer']},
+ {n:'Strike plasma',d:6,v:'gap',t:'Strike the plasma',b:'Radio-frequency power speeds up electrons. They hit the gas molecules and split them into reactive radicals.',w:'Electrons do the work that heat would otherwise do, so the wafer can stay cool. N₂ is the harder gas to split.',tags:['plasma','rf']},
+ {n:'Grow film',d:10,v:'wafer',t:'Grow the film',b:'Neutral radicals land on the wafer and bond into silicon nitride. Hydrogen leaves as H₂ and is pumped away.',w:'Growth is set by whichever is in short supply: silicon from silane, or nitrogen split by the plasma.',tags:['film','plasma']},
+ {n:'Purge and unload',d:7,v:'all',t:'Purge and unload',b:'Power and silane stop. Nitrogen sweeps out leftover gas, then the robot takes the wafer away.',w:'Silane can ignite in air, so it must be cleared before the wafer moves on.',tags:['wafer','pump']},
+ {n:'Clean chamber',d:6,v:'all',t:'Clean the chamber',b:'Film also builds up on the chamber parts. A fluorine plasma turns it into gas that is pumped away.',w:'If the build-up flakes, it drops particles on the next wafer. Cleaning takes time, so it also affects output.',tags:['shower','platen']},
+ {n:'Measure',d:8,v:'metro',t:'Measure the film',b:'Outside the chamber, light reads film thickness at 49 sites. Weighing before and after gives the mass.',w:'Density needs the area-weighted thickness, because the outer rings cover more area.',tags:['beam','wafer']}];
+let step=0,t=0,auto=!calm,film=0,R={};
+
+function recipe(){
+ const g=(i,f)=>{const e=$(i),v=parseFloat(e.value);return Number.isFinite(v)?clamp(v,+e.min,+e.max):f};
+ const s=g('sil',35),P=g('pow',60),p=g('prs',1),want=g('thk',500),oth=g('oth',102),q=oth/102;
+ const si=s*Math.pow(P/60,.3),n=P*.9,rate=2/(1/si+1/n)*Math.pow(p,.25)*6,bal=si/n;
+ const dep=want/rate*60,times=[['Load',12*q],['Pump and heat',25*q],['Gas and plasma on',10*q],['Film growth',dep,1],['Purge and unload',20*q],['Chamber clean',35*q]];
+ const tot=times.reduce((a,x)=>a+x[1],0),wph=3600/tot,w2=3600/(tot-dep/2),w3=3600/(tot-oth/2),mx=Math.max(...times.map(x=>x[1]));
+ R={s,P,p,want,rate,bal};
+ $('say').textContent=p>3.5?'Too much pressure: fragments start to react in the gas, which risks particles and an uneven film.':bal<.75?'Silane is limiting. Add silane before adding power.':bal>1.35?'Split nitrogen is limiting. Add power; more silane only makes the film silicon-rich.':'Silicon and nitrogen are close to balanced. Raise silane and power together.';
+ $('or').textContent=Math.round(rate)+' nm/min';$('ow').textContent=wph.toFixed(1)+' wafers/h';
+ $('tip').textContent=`Doubling the growth rate gives ${Math.round((w2/wph-1)*100)}% more wafers per hour. Halving the other steps gives ${Math.round((w3/wph-1)*100)}% more, with no change to the film recipe.`;
+ $('time').innerHTML=times.map(([a,b,d])=>`<div${d?' class="d"':''}><span>${a}</span><i style="width:${Math.max(1,b/mx*100)}%"></i><span>${Math.round(b)} s</span></div>`).join('');
+}
+for(const i of ['sil','pow','prs','thk','oth']){$(i).addEventListener('input',recipe);$(i).addEventListener('change',e=>{const x=e.target,v=parseFloat(x.value);x.value=clamp(Number.isFinite(v)?v:+x.defaultValue,+x.min,+x.max);recipe()})}
+recipe();
+
+$('rail').innerHTML=`<button id="play"></button>`+S.map((s,i)=>`<button data-i="${i}">${s.n}</button>`).join('');
+const playLabel=()=>{$('play').textContent=auto?'Pause':'Play all'};
+function go(i,hard){step=i;t=0;if(gl&&(hard||i===0||i===6||i===7))for(const p of o.ps){p.on=false;p.y=-9;p.wait=Math.random()*1.4}manual=false;view=S[i].v;const s=S[i];$('st').textContent=s.t;$('sb').textContent=s.b;$('sw').innerHTML='<b>Why it matters.</b> '+s.w;
+ $('rail').querySelectorAll('[data-i]').forEach(b=>{const on=+b.dataset.i===i;on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');if(on){const r=$('rail');r.scrollLeft=b.offsetLeft-r.offsetLeft-r.clientWidth/2+b.offsetWidth/2}});marks()}
+$('rail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='play'){auto=!auto;if(auto&&t>=1)go((step+1)%8)}else{auto=false;go(+b.dataset.i,1)}playLabel()});
+const VN={all:'Whole chamber',gap:'Plasma gap',wafer:'Wafer'};
+$('views').innerHTML=Object.keys(VN).map(k=>`<button data-v="${k}">${VN[k]}</button>`).join('');
+$('views').addEventListener('click',e=>{const b=e.target.closest('button');if(b){manual=false;view=b.dataset.v;marks()}});
+const marks=()=>$('views').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+let manual=false,view='all';
+
+/* 3D scene */
+const stage=$('stage');let gl=null;
+try{gl=new THREE.WebGLRenderer({antialias:true})}catch(e){stage.insertAdjacentHTML('afterbegin','<p style="padding:24px">This browser can’t show the 3D view. The steps and the recipe still work.</p>')}
+const scene=gl&&new THREE.Scene(),cam=gl&&new THREE.PerspectiveCamera(36,1,.1,100);
+const orb={a:.55,e:.36,r:13,x:0,y:-.3,z:0},tgt={};
+const VW={all:{a:.6,e:.34,r:14.5,x:-.5,y:-.35,z:0},gap:{a:.62,e:.13,r:8.6,x:0,y:.2,z:0},wafer:{a:.55,e:.24,r:6.6,x:0,y:-.05,z:0},metro:{a:.45,e:.6,r:9.5,x:-9,y:.5,z:0}};
+let o={};
+if(gl){
+ gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.setClearColor(0x1c0e2b);gl.domElement.setAttribute('role','img');gl.domElement.setAttribute('aria-label','3D cutaway of the deposition chamber');stage.prepend(gl.domElement);
+ scene.add(new THREE.HemisphereLight(0xf4eaff,0x4a3560,.85));const sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(5,9,7);scene.add(sun);const rim=new THREE.DirectionalLight(0xb99cff,.4);rim.position.set(-6,3,-5);scene.add(rim);
+ const M=(c,x={})=>new THREE.MeshStandardMaterial({color:c,metalness:.25,roughness:.5,side:THREE.DoubleSide,...x});
+ const add=(g,m,x=0,y=0,z=0,p=scene)=>{const q=new THREE.Mesh(g,m);q.position.set(x,y,z);p.add(q);return q};
+ const cyl=(r,h,m,x,y,z,p)=>add(new THREE.CylinderGeometry(r,r,h,72),m,x,y,z,p),box=(w,h,d,m,x,y,z,p)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
+ const D=Math.PI/180,alu=M(0xb9b3c6),dark=M(0x5c5170),cut=M(0xd9d3e4);
+ const ringSeg=(r0,r1,y0,y1,a,b,m)=>{const s=new THREE.Shape();s.absarc(0,0,r1,a*D,b*D,false);s.absarc(0,0,r0,b*D,a*D,true);s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false,curveSegments:48});g.rotateX(-Math.PI/2);return add(g,m,0,y0,0)};
+ /* angle 0 = +x, 90 = -z, 180 = -x, 270 = +z; front from 250 to 370 is cut away */
+ ringSeg(2.75,3.05,-1.6,-.1,10,250,alu);ringSeg(2.75,3.05,.45,1.6,10,250,alu);ringSeg(2.75,3.05,-.1,.45,10,134,alu);ringSeg(2.75,3.05,-.1,.45,226,250,alu);
+ o.door=ringSeg(3.06,3.16,-.12,.47,132,228,M(0x8f7fb0));
+ ringSeg(.01,3.05,1.6,1.8,10,250,cut);ringSeg(.01,3.05,-1.8,-1.6,0,359.9,dark);
+ const wallFilm=new THREE.MeshBasicMaterial({color:0xff6fae,transparent:true,opacity:0,side:THREE.DoubleSide});o.wf=wallFilm;ringSeg(2.72,2.74,-.9,1.55,12,133,wallFilm);
+ cyl(2.05,.3,M(0xb0a8bf),0,1.1,0);cyl(.5,.4,alu,0,1.4,0);
+ const hg=new THREE.CylinderGeometry(.028,.028,.02,8),hm=new THREE.MeshBasicMaterial({color:0x2a1440});for(let r=.3;r<2;r+=.28){const n=Math.round(r*22);for(let i=0;i<n;i++){const a=i/n*6.283;add(hg,hm,r*Math.cos(a),.945,r*Math.sin(a))}}
+ cyl(.16,1.1,alu,0,2.3,0);
+ const pipe=(pts,c)=>add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),40,.075,10),M(c,{emissive:c,emissiveIntensity:.25}));
+ o.p1=pipe([[0,2.8,0],[-.5,3,0],[-1.5,3,-.2],[-1.8,2.5,-.3],[-1.8,1.8,-.3]],0x9a5cf0);o.p2=pipe([[0,2.7,0],[-.4,2.6,-.6],[-.9,2.6,-1.4],[-1,2.3,-1.7],[-1,1.8,-1.7]],0x2bb5c4);
+ box(1.1,.7,.8,M(0x3d2c58),1.3,2.2,-.9);pipe([[.75,2.2,-.9],[.5,2.2,-.6],[.35,1.9,-.3],[.3,1.6,-.1]],0xe0a040);o.led=box(.16,.16,.04,new THREE.MeshBasicMaterial({color:0x554466}),1.3,2.3,-.48);
+ o.plm=M(0x8c8298,{emissive:0xff5a20,emissiveIntensity:0});cyl(2.1,.3,o.plm,0,-.62,0);cyl(.3,1,alu,0,-1.2,0);
+ o.pins=[0,1,2].map(i=>cyl(.04,1,M(0xf1edf6),1.15*Math.cos(i*2.094+.5),-1,1.15*Math.sin(i*2.094+.5)));
+ const glass=new THREE.MeshStandardMaterial({color:0xcfc2e6,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
+ add(new THREE.CylinderGeometry(.42,.42,1,40,1,true),glass,1.95,-2.3,1.35);cyl(.6,.8,M(0x4b3a68),1.95,-3.15,1.35);o.valve=cyl(.4,.04,M(0xffb547),1.95,-2.25,1.35);
+ cyl(.43,.03,new THREE.MeshBasicMaterial({color:0x0d0616}),1.95,-1.59,1.35);
+ o.wafer=new THREE.Group();scene.add(o.wafer);cyl(1.9,.05,M(0x6f7689,{metalness:.2,roughness:.8}),0,0,0,o.wafer);
+ o.fm=M(0xff5fa8,{roughness:.85,metalness:0});o.film=cyl(1.88,1,o.fm,0,0,0,o.wafer);
+ o.sites=[[0,0]];[[8,.62],[16,1.24],[24,1.8]].forEach(([n,r])=>{for(let k=0;k<n;k++)o.sites.push([r*Math.cos(k/n*6.283),r*Math.sin(k/n*6.283)])});
+ o.dots=o.sites.map(([x,z])=>{const d=cyl(.055,.03,new THREE.MeshBasicMaterial({color:0xffffff}),x,.12,z,o.wafer);d.visible=false;return d});
+ o.blade=new THREE.Group();scene.add(o.blade);box(3.6,.06,.7,M(0xe9e4f1),-3.6,0,0,o.blade);box(2.4,.06,.28,M(0xe9e4f1),-.75,0,.5,o.blade);box(2.4,.06,.28,M(0xe9e4f1),-.75,0,-.5,o.blade);
+ o.metro=new THREE.Group();scene.add(o.metro);o.metro.position.x=-9;cyl(2.2,.35,dark,0,-.2,0,o.metro);o.head=new THREE.Group();o.metro.add(o.head);cyl(.2,.7,M(0xe9e4f1),0,1.9,0,o.head);add(new THREE.CylinderGeometry(.03,.07,1.5,12),new THREE.MeshBasicMaterial({color:0x7dfcff,transparent:true,opacity:.75}),0,.83,0,o.head);
+ o.plasma=[1.95,1.6,1.15].map(r=>{const m=new THREE.MeshBasicMaterial({color:0xff4fb0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});cyl(r,1.12,m,0,.33,0);return m});
+ o.pl=new THREE.PointLight(0xff5fc0,0,7);o.pl.position.set(0,.4,0);scene.add(o.pl);
+ o.N=320;o.im=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial(),o.N);o.im.frustumCulled=false;scene.add(o.im);
+ o.ps=Array.from({length:o.N},(_,i)=>({y:-9,on:false,wait:Math.random()*2.2,i}));
+ let drag=null;
+ stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY];manual=true;stage.setPointerCapture(e.pointerId)});
+ stage.addEventListener('pointermove',e=>{if(!drag)return;orb.a-=(e.clientX-drag[0])*.007;orb.e=clamp(orb.e+(e.clientY-drag[1])*.005,-.1,1.35);drag=[e.clientX,e.clientY]});
+ for(const k of ['pointerup','pointercancel'])stage.addEventListener(k,()=>drag=null);
+ const fit=()=>{const w=stage.clientWidth,h=stage.clientHeight;gl.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};const ro=new ResizeObserver(fit);ro.observe(stage);fit();
+}
+const COL=gl&&{si:new THREE.Color(0x9a6cf0),siR:new THREE.Color(0xc9a2ff),n:new THREE.Color(0x1f9aa8),nR:new THREE.Color(0x6af2ff),h:new THREE.Color(0xffffff),f:new THREE.Color(0xa6f06a)};
+const m4=gl&&new THREE.Matrix4();
+function spawn(p){p.on=true;p.k=step===6?'f':step===5?'n':Math.random()<R.s/(R.s+45)?'si':'n';p.rad=false;p.out=false;const r=1.85*Math.sqrt(Math.random()),a=Math.random()*6.283;p.x=r*Math.cos(a);p.z=r*Math.sin(a);p.y=.92;p.brk=mix(.8,-.1,Math.random());p.hit=Math.random()<mix(.25,.95,R.P/100)}
+function parts(dt){
+ const flow=step===2||step===3||step===4||(step===5&&t<.3)||step===6,pl=step===3&&t>.2||step===4;
+ for(const p of o.ps){
+  if(!p.on){p.wait-=dt;if(p.wait<0&&flow){spawn(p);p.wait=Math.random()*.8}}
+  else{
+   const j=dt*mix(1.1,2.2,clamp(R.p/5,0,1));p.x+=(Math.random()-.5)*j;p.z+=(Math.random()-.5)*j;
+   const r=Math.hypot(p.x,p.z)||.01;
+   if(p.out){if(r<2.4){p.x+=p.x/r*dt*1.5;p.z+=p.z/r*dt*1.5;p.y+=p.k==='h'?dt*.15:0}else{p.y-=dt*1.6;if(p.y<-1.5)p.on=false}}
+   else{p.y-=dt*.62;if(pl&&!p.rad&&p.y<p.brk&&p.hit)p.rad=true;if(p.y<-.36){if(p.rad&&p.k!=='f'){if(p.k==='si'){p.k='h';p.rad=false;p.out=true}else p.on=false}else{p.out=true;p.y=-.34}}}
+  }
+  const vis=p.on?(p.k==='h'?.032:p.k==='si'?(p.rad?.052:.068):p.rad?.042:.058):0;
+  m4.makeScale(vis,vis,vis);m4.setPosition(p.x||0,p.y,p.z||0);o.im.setMatrixAt(p.i,m4);o.im.setColorAt(p.i,p.k==='f'?COL.f:p.k==='h'?COL.h:COL[(p.k||'n')+(p.rad?'R':'')]);
+ }
+ o.im.instanceMatrix.needsUpdate=true;if(o.im.instanceColor)o.im.instanceColor.needsUpdate=true;
+}
+const tags={};
+function pose(now){
+ film=step<4?0:step===4?ease(t):1;
+ let wx=0,wy=-.44,bx=-9,pin=0,by=.1,door=0,show=step!==6;
+ const UP=.22;
+ if(step===0){door=-.75;bx=t<.6?mix(-9,0,span(t,0,.5)):mix(0,-9,span(t,.72,1));pin=span(t,.52,.68);wx=t<.6?bx:0;wy=mix(.16,UP,pin)}
+ if(step===1){door=mix(-.75,0,span(t,0,.25));pin=1-span(t,.25,.6);wy=mix(-.44,UP,pin)}
+ if(step===5){door=mix(0,-.75,span(t,.3,.42));pin=t<.7?span(t,.32,.48):1-span(t,.7,.78);bx=t<.7?mix(-9,0,span(t,.48,.68)):mix(0,-9,span(t,.78,1));wy=mix(t>.69?.16:-.44,UP,pin);wx=t>.78?bx:0}
+ if(step===7){wx=-9;wy=.02}
+ const heat=step===0?0:step===1?ease(t):step<6?1:step===6?1:1,rf=step===3?span(t,.2,.35):step===4?1:step===5?1-span(t,0,.08):0,cl=step===6?span(t,.1,.2)*(1-span(t,.85,1)):0;
+ const gas=step===2?span(t,0,.6):step===3||step===4?1:step===5?1-span(t,.1,.4):step===6?.8:0;
+ const P=Math.max(.01,gas*R.p);
+ $('gp').textContent=step===7?'Not in chamber':(P<.1?P.toFixed(2):P.toFixed(1))+' Torr';
+ $('gt').textContent=step===6?'No wafer':step===7?'25 °C':Math.round(step===5?mix(200,120,span(t,.35,1)):mix(25,200,heat))+' °C';
+ $('gr').textContent=rf>.1?'On, '+Math.round(R.P)+'%':cl>.1?'Cleaning':'Off';$('gf').textContent=step===6?'No wafer':Math.round(film*R.want)+' nm';
+ if(!gl)return;
+ o.door.position.y=-.12+door;o.wafer.visible=show;o.wafer.position.set(wx,wy,0);o.blade.position.set(bx,by,0);o.blade.visible=bx>-8.9&&(step===0||step===5);
+ for(const p of o.pins){p.position.y=mix(-1.02,-.3,pin)}
+ const fh=Math.max(.001,film*clamp(.03+R.want/2000*.1,.03,.13));o.film.visible=film>0;o.film.scale.y=fh;o.film.position.y=.025+fh/2;o.fm.color.setHSL((.62+film*R.want/900)%1,.75,.62);
+ o.plm.emissiveIntensity=heat*.22;o.wf.opacity=step===4?film*.4:step===5?.4:step===6?.4*(1-t):0;
+ const fl=1+.06*Math.sin(now*9)+.04*Math.sin(now*23),glow=Math.max(rf*mix(.35,1,R.P/100),cl*.6);
+ o.plasma.forEach((m,i)=>{m.opacity=glow*.12*fl;m.color.setHex(step===6?0x9be060:0xff4fb0)});o.pl.intensity=glow*.75*fl;o.pl.color.setHex(step===6?0x9be060:0xff5fc0);o.led.material.color.setHex(rf>.1||cl>.1?0xff5fa8:0x554466);
+ o.valve.rotation.z=mix(1.35,.25,gas*clamp(R.p/5+.2,0,1));
+ o.metro.visible=step===7;
+ const k=Math.floor(clamp(t/.9,0,1)*48.999);o.dots.forEach((d,i)=>{d.visible=step===7&&i<=k;d.position.y=.05+fh});const q=o.sites[k];o.head.position.set(q[0],0,q[1]);
+ const A={wafer:['Wafer',[wx+1.3,wy+.1,1.2]],blade:['Robot blade',[bx-2.4,.15,0],bx>-6.5],platen:['Heated platen',[1.6,-.65,1.4]],pump:['To pump',[2.5,-2.7,1.4]],shower:['Showerhead',[1.5,1.1,1.4]],valve:['Throttle valve',[2.4,-2.2,1.4]],plasma:['Plasma',[1.75,.6,1],rf>.2],rf:['RF power',[1.4,2.55,-.5]],film:['Film growing',[.2,-.36,1.75]],beam:['Light beam',[-9+q[0],1.6,q[1]]]};
+ const W=stage.clientWidth,H=stage.clientHeight,v=new THREE.Vector3();
+ for(const id in A){const on=S[step].tags.includes(id)&&A[id][2]!==false;let e=tags[id];if(!e){if(!on)continue;e=tags[id]=document.createElement('div');e.className='tag';e.textContent=A[id][0];stage.append(e)}
+  e.hidden=!on;e.style.display=on?'':'none';if(on){v.set(...A[id][1]).project(cam);const off=Math.abs(v.x)>1.05||Math.abs(v.y)>1.05;e.style.visibility=off?'hidden':'';e.style.transform=`translate(${clamp((v.x+1)/2*W+8,6,W-e.offsetWidth-6)}px,${clamp((1-v.y)/2*H-14,6,H-96)}px)`}}
+}
+function look(dt){
+ const g=VW[view];if(!manual)for(const k in g)orb[k]=mix(orb[k],g[k],calm?1:1-Math.exp(-dt*2.6));
+ const r=orb.r*Math.max(1,1.28/cam.aspect);cam.position.set(orb.x+r*Math.sin(orb.a)*Math.cos(orb.e),orb.y+r*Math.sin(orb.e),orb.z+r*Math.cos(orb.a)*Math.cos(orb.e));cam.lookAt(orb.x,orb.y,orb.z);cam.updateMatrixWorld();
+}
+
+/* chemistry animation */
+const CH=[
+ {n:'Two stable gases',e:'SiH₄ + N₂ → almost no reaction',b:'Silane has four Si–H bonds. Nitrogen is held together by a strong triple bond. At about 200 °C, simply mixing them won’t grow a useful film.',q:'So the energy has to come from the plasma instead of from heat.'},
+ {n:'Silane splits',e:'SiH₄ + e⁻ → SiH₃• + H• + e⁻',b:'A fast electron hits silane and breaks one Si–H bond. Each side keeps one electron of the shared pair.',q:'Both pieces have zero charge. They are neutral radicals, not SiH₃⁻ and H⁺. Harder hits can remove more hydrogen.'},
+ {n:'Nitrogen splits',e:'N₂ + e⁻ → N + N + e⁻',b:'Another electron breaks the N≡N bond and leaves two nitrogen atoms, ready to react.',q:'This takes about 9.8 eV, against about 4 eV for Si–H, so plasma power matters. A few molecules lose an electron and become N₂⁺, but neutral pieces do most of the growing.'},
+ {n:'Silicon lands',e:'surface N• + SiH₃• → N–SiH₃',b:'The SiH₃ radical reaches the wafer and attaches where the surface has an open bond.',q:'This is the first new Si–N bond. Surface reactions matter because the film must grow on the wafer, not as dust in the gas.'},
+ {n:'Nitrogen bonds',e:'Si–H + H• → Si• + H₂,  then  Si• + N → Si–N',b:'A hydrogen radical pulls one H off the surface and leaves as H₂. That opens a bond on silicon, and nitrogen takes the place.',q:'The bond is polar covalent: the electrons are shared, but sit closer to nitrogen. Silicon becomes slightly positive (δ+) and nitrogen slightly negative (δ−).'},
+ {n:'The layer builds',e:'Ideal overall: 3 SiH₄ + 2 N₂ → Si₃N₄ + 6 H₂',b:'The same steps repeat across the wafer until the film reaches its target thickness.',q:'In a real plasma film the ratio varies and some hydrogen stays inside, so it is written SiNₓ:H.'}];
+let cs=0,ct=0;
+const cc=$('cc'),cx=cc.getContext('2d'),V='#b487ff',N_='#4fd5e2',HH='#fff',EL='#ffd166';let cw=560;
+const fitC=()=>{const d=Math.min(devicePixelRatio,2);cw=cc.clientWidth;cc.style.height=cw*.6+'px';cc.width=cw*d;cc.height=cw*.6*d;cx.setTransform(d*cw/560,0,0,d*cw/560,0,0)};const ro2=new ResizeObserver(fitC);ro2.observe(cc);fitC();
+$('cs').innerHTML=CH.map(c=>`<button>${c.n}</button>`).join('');
+const chem=i=>{cs=i;ct=0;const c=CH[i];$('ch').textContent=c.n;$('ce').textContent=c.e;$('cb').textContent=c.b;$('cq').textContent=c.q;$('cn').textContent=i<5?'Next: '+CH[i+1].n.toLowerCase():'Start again';[...$('cs').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i))};
+[...$('cs').children].forEach((b,k)=>b.onclick=()=>chem(k));$('cn').onclick=()=>chem((cs+1)%6);chem(0);
+$('toChem').onclick=e=>{e.preventDefault();chem(step===3?1:step===4?3:0);$('chemistry').scrollIntoView({behavior:calm?'auto':'smooth'})};
+const ball=(x,y,q,c,l)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x,y,q,0,6.283);cx.fill();if(l){cx.fillStyle='#1d1428';cx.font=`700 ${q*.95}px Figtree,system-ui`;cx.textAlign='center';cx.textBaseline='middle';cx.fillText(l,x,y+1)}};
+const ln=(x,y,u,v,c='#d9cbe5',q=4,d=[])=>{cx.strokeStyle=c;cx.lineWidth=q;cx.setLineDash(d);cx.beginPath();cx.moveTo(x,y);cx.lineTo(u,v);cx.stroke();cx.setLineDash([])};
+const say=(x,y,l,c='#fff',a='center')=>{cx.fillStyle=c;cx.font=`600 ${Math.max(16,13*560/cw)}px Figtree,system-ui`;cx.textAlign=a;cx.textBaseline='middle';cx.fillText(l,x,y)};
+const silane=(x,y,rot,an)=>{for(const a of an){const u=x+42*Math.cos(a+rot),v=y+42*Math.sin(a+rot);ln(x,y,u,v);ball(u,v,12,HH,'H')}ball(x,y,23,V,'Si')};
+const n2=(x,y,rot)=>{const c=Math.cos(rot),q=Math.sin(rot);for(const o of [-7,0,7])ln(x-24*c-o*q,y-24*q+o*c,x+24*c-o*q,y+24*q+o*c,'#d9cbe5',3);ball(x-25*c,y-25*q,17,N_,'N');ball(x+25*c,y+25*q,17,N_,'N')};
+const e_=(x,y)=>ball(x,y,9,EL,'e⁻'),flash=(x,y,k)=>{if(k>0&&k<1){cx.globalAlpha=1-k;ln(x-60*k,y,x+60*k,y,EL,3);ln(x,y-60*k,x,y+60*k,EL,3);ln(x-42*k,y-42*k,x+42*k,y+42*k,EL,3);ln(x-42*k,y+42*k,x+42*k,y-42*k,EL,3);cx.globalAlpha=1}};
+const Q=Math.PI/4,SX=i=>70+i*60;
+const surf=()=>{for(let i=0;i<8;i++){ln(SX(i),312,SX(i),262,'#8f7da3');if(i)ln(SX(i-1),262,SX(i),262,'#8f7da3');if(i!==3){ln(SX(i),262,SX(i),228,'#8f7da3',3)}}for(let i=0;i<8;i++){ball(SX(i),316,17,'#8e88a0','Si');if(i!==3)ball(SX(i),226,9,HH,'H');i%2?ball(SX(i),262,16,N_,'N'):ball(SX(i),262,20,V,'Si')}};
+function chemDraw(dt){
+ ct=calm?.8:(ct+dt/(cs===5?11:cs===0?8:cs>2?8:6))%1;const u=ct,wob=k=>Math.sin(u*6.283+k);
+ cx.clearRect(0,0,560,336);
+ if(cs===0){[[95,85],[270,235],[455,110]].forEach(([x,y],i)=>silane(x+9*wob(i),y+8*wob(i+2),.25*wob(i*2)+i,[Q,3*Q,5*Q,7*Q]));[[255,80],[100,240],[450,255]].forEach(([x,y],i)=>n2(x+9*wob(i+1),y+8*wob(i+4),i+.3*wob(i)));say(95,158,'SiH₄',V);say(255,122,'N₂',N_)}
+ if(cs===1){const h=span(u,.36,.75),x=250,y=140;silane(x,y,0,[3*Q,5*Q,7*Q]);if(h===0){ln(x,y,x+30,y+30);ball(x,y,23,V,'Si')}const hx=x+30+150*h,hy=y+30+70*h;ball(hx,hy,12,HH,'H');if(h>0){ball(x+24,y+22,5,EL);ball(hx-13,hy-10,5,EL)}
+  u<.36?e_(mix(30,x+10,u/.36),mix(40,y-8,u/.36)):e_(mix(x+10,600,(u-.36)/.5),mix(y-8,40,(u-.36)/.5));flash(x+18,y+15,(u-.36)/.16);if(h>.4){say(x-20,y+85,'SiH₃•  charge 0',V);say(hx+10,hy+34,'H•  charge 0')}}
+ if(cs===2){const h=span(u,.36,.75),x=280,y=150;if(h===0)n2(x,y,0);else{ball(x-25-95*h,y+20*h,17,N_,'N');ball(x+25+95*h,y+20*h,17,N_,'N')}
+  u<.36?e_(mix(30,x,u/.36),mix(40,y-18,u/.36)):e_(mix(x,600,(u-.36)/.5),mix(y-18,30,(u-.36)/.5));flash(x,y,(u-.36)/.16);if(h>.4){say(x-25-95*h,y+65,'N  charge 0',N_);say(x+25+95*h,y+65,'N  charge 0',N_)}}
+ if(cs===3){const h=span(u,.1,.6),x=mix(440,SX(3),h),y=mix(40,192,h);if(h<1)ln(SX(3),262,SX(3),222,EL,3,[5,5]);else ln(SX(3),262,SX(3),192,EL,5);surf();silane(x,y,0,[-Math.PI/2,-Math.PI+.35,-.35]);flash(SX(3),226,(u-.6)/.15);h<1?say(SX(3)-16,205,'Open bond',EL,'right'):say(SX(3)+70,160,'New Si–N bond',EL,'left')}
+ if(cs===4){const x=SX(3),y=192,a=span(u,.05,.25),b=span(u,.25,.5),c=span(u,.45,.72);ln(x,262,x,y,EL,5);surf();
+  const px=x+58,py=y-26,hx=x+40,hy=y-18,ux=mix(hx,520,b),uy=mix(hy,-30,b);
+  if(b===0)ln(x,y,hx,hy);else if(c<1)ln(x,y,x+34,y-15,EL,3,[5,5]);else ln(x,y,px,py,'#d9cbe5',5);
+  silane(x,y,0,[-Math.PI/2-.35,-Math.PI+.3]);if(b>0)ln(ux,uy,ux+24,uy-6);ball(ux,uy,12,HH,'H');ball(mix(500,hx+24,a)+(ux-hx),mix(70,hy-6,a)+(uy-hy),12,HH,'H');if(b>.25&&b<.9)say(ux-24,uy+30,'H₂ leaves');
+  if(c>0)ball(mix(530,px,c),mix(120,py,c),17,N_,'N');if(c===1){ball(px-26,py+2,5.5,EL);ball(px-20,py+18,5.5,EL);say(x-30,y+28,'δ+',V);say(px+32,py,'δ−',N_);say(300,85,'Shared electrons sit nearer N',EL)}}
+ if(cs===5){const G=36,cols=15,rows=5,x0=28,base=300,done=Math.floor(span(u,0,.85)*cols*rows),at=i=>[x0+(i%cols)*G,base-G*.95-Math.floor(i/cols)*G-((i%cols)%2)*8],isN=i=>(i%cols+Math.floor(i/cols))%2;
+  for(let i=0;i<done;i++){const[x,y]=at(i);if(i%cols)ln(x,y,...at(i-1),'#b9a6cf',3);i<cols?ln(x,y,x,base,'#b9a6cf',3):ln(x,y,...at(i-cols),'#b9a6cf',3)}
+  for(let c=0;c<cols;c++)for(let k=0;k<1;k++)ball(x0+c*G,base+12,15,'#8e88a0');
+  for(let i=0;i<done;i++){const[x,y]=at(i);if(i%13===6){ln(x,y,x+15,y+16,'#b9a6cf',2);ball(x+15,y+16,5.5,HH)}ball(x,y,isN(i)?9:12.5,isN(i)?N_:V)}
+  if(done<75){const[x,y]=at(done),k=(u*26)%1;isN(done)?ball(x,mix(20,y,k),9,N_):ball(x,mix(20,y,k),12.5,V);const z=(u*18)%1;ball(90+(done*53)%380,mix(y,-20,z),6,HH);ball(101+(done*53)%380,mix(y,-20,z),6,HH)}
+  say(14,24,done<75?'Film growing':'Finished SiNₓ:H layer','#fff','left')}
+}
+let last=performance.now();
+function frame(n){const dt=Math.min(window.__DT||.05,(n-last)/1000);last=n;
+ t+=dt/S[step].d;if(t>=1){if(auto)go((step+1)%8);else t=1}
+ if(gl){look(dt);parts(dt)}pose(n/1000);if(gl)gl.render(scene,cam);chemDraw(dt);requestAnimationFrame(frame)}
+go(0);playLabel();requestAnimationFrame(frame);
+window.__chem=(i,k)=>{chem(i);ct=k};window.__jump=(i,k)=>{auto=false;go(i,1);t=k;if(gl)Object.assign(orb,VW[view])};
+}
+
+{
+const $=id=>document.getElementById(id);const T=(x,y,s,c='',a='middle')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${s}</text>`,
+R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" rx="${r}"/>`,
+L=(x,y,u,v,f='#90b1c6',w=1.5)=>`<path d="M${x} ${y}L${u} ${v}" stroke="${f}" stroke-width="${w}"/>`,
+C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,
+rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),mint='#6fe3ee',gold='#ffb671',blue='#78a7d9';
+function draw(s,alt){$('plot').innerHTML=`<svg role="img" aria-label="${alt}" viewBox="0 0 560 342"><defs>
+<linearGradient id="si" x2="80%" y2="100%"><stop stop-color="#abcaf4"/><stop offset=".48" stop-color="#5188c4"/><stop offset="1" stop-color="#30578e"/></linearGradient>
+<linearGradient id="waferEdge"><stop stop-color="#244873"/><stop offset=".5" stop-color="#73a4d7"/><stop offset="1" stop-color="#25446a"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#bc9bff" stop-opacity=".65"/><stop offset="1" stop-color="#9145f5" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#dcecff" opacity=".38" fill="none" stroke-width="2"/></pattern>
+<clipPath id="disk"><circle r="183"/></clipPath></defs>${s}</svg>`}
+function note(h,p){$('take').innerHTML='<b>'+h+'</b>'+p}
+function setup(a,caption,c,heading,desc){$('caption').textContent=caption;$('heading').textContent=heading;$('desc').innerHTML='<p>'+desc+'</p>';$('controls').innerHTML=''}
+function options(items,fn){$('controls').innerHTML='<div class="options">'+items.map(i=>'<button>'+i+'</button>').join('')+'</div>';let bs=[...$('controls').querySelectorAll('button')];bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));fn(i)});bs[0].click()}
+function slider(id,title,min,max,val,step,unit){$('controls').insertAdjacentHTML('beforeend',`<label for="${id}">${title}<span id="${id}Val"></span><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}"></label>`);return ()=>{let n=+$(id).value;$(id+'Val').textContent=n+unit;return n}}
+function wafer(i){
+let film=i===0||i===2,colour=i===0?mint:gold;
+let s='<ellipse cx="280" cy="237" rx="185" ry="74" fill="#041624" opacity=".5"/>';
+if(i!==3){
+s+='<path d="M97 189v24a183 80 0 0 0 366 0v-24Z" fill="url(#waferEdge)"/><ellipse cx="280" cy="189" rx="183" ry="80" fill="url(#si)"/><g transform="translate(280 189) scale(1 .437) rotate(24)" clip-path="url(#disk)"><circle r="183" fill="url(#grid)"/>';
+if(i===1)s+=rep(7,y=>rep(7,x=>Math.hypot(x-3,y-3)<3.6?C((x-3)*46,(y-3)*46,13,'#bde4fd')+C((x-3)*46,(y-3)*46+3,11,'#112c48'):''));
+s+='</g>';
+if(film){s+=rep(3,j=>L(135+j*145,132,135+j*145,171,colour,1.5))+`<path d="M97 123v9a183 80 0 0 0 366 0v-9Z" fill="${colour}" opacity=".8"/><ellipse cx="280" cy="123" rx="183" ry="80" fill="${colour}" opacity=".84" stroke="#ecffff" stroke-width="1.6"/>`+T(280,127,i===0?'Insulating film':'Metal film').replace('<text','<text style="fill:#103544;font-weight:700"');}
+else s+=T(280,52,'Openings in silicon','mint')+L(280,67,280,108,mint);
+s+=L(365,270,390,303)+L(390,303,425,303)+T(431,309,'Silicon','','start')
+}else{s+=rep(7,y=>rep(7,x=>{if(Math.hypot(x-3,y-3)>3.45)return '';let a=280+(x-y)*40,b=58+(x+y)*18;return `<g transform="translate(${a} ${b}) scale(1 .45) rotate(45)">`+R(-23,-23,46,46,'url(#si)',3)+R(-14,-14,28,28,'#264d7d')+R(-10,-10,20,20,mint)+'</g>'}));s+=T(280,315,'Separated chips','mint')}
+draw(s,['Insulating film above silicon','Etched holes in a silicon wafer','Metal layer above silicon','Individual chips after dicing'][i])}
+function overview(){setup('Wafer view','Four examples, shown separately and out of scale.','Advanced packaging','Add, remove or separate','Deposition adds material to a wafer. Etching removes material from selected areas. Choose a process to see the difference.');
+options(['Insulate','Etch','Add metal','Dice'],i=>{wafer(i);let a=[['Delta · PECVD','Plasma helps gases react at the surface to form a thin insulating film, such as silicon nitride.'],['Omega · Rapier','Plasma etches deep holes into silicon. Engineers can fill them with metal to connect stacked chips.'],['Sigma · PVD','Metal atoms travel from a solid source to the wafer. A thin metal layer can provide a starting surface for copper plating.'],['Mosaic · Plasma dicing','Plasma removes silicon along narrow paths between chips, separating them without a saw blade.']][i];note(...a)})}
+function pressure(){setup('Particle paths','Illustrative paths for neutral gas at a fixed temperature.','Mean free path','What changes with pressure?','Mean free path is the average distance a particle travels between collisions. Raise the pressure below and watch the distance shrink.');
+let p=slider('pressure','Relative pressure',1,4,2,1,'×');
+function update(){let n=p(),s='';
+[1,n].forEach((v,j)=>{let y=52+j*147;s+=T(32,y-12,j?'Selected pressure':'Starting pressure','','start')+T(528,y-12,v+'×','mint','end')+R(32,y,496,102,'#0a2136',9);
+s+=rep(22*v,k=>C(42+k*97%476,y+10+k*43%81,3,'#45637e'));
+let x=54,b=y+51;for(let k=0;k<4*v;k++){let u=x+113/v,z=y+51+((k%4===0?1:k%4===2?-1:0)*31/v);s+=L(x,b,u,z,mint,2.4)+C(x,b,4,gold);x=u;b=z}s+=C(x,b,4,gold)});
+draw(s+T(280,331,'Orange dots mark collisions','dim'),'Paths between collisions shorten as pressure rises.');note('Mean free path ≈ '+(100/n).toFixed(n===3?1:0)+'% of the starting value','Twice the pressure roughly halves the distance. More collisions alone can’t tell me whether the film will grow faster. I’d measure its thickness over time.')}
+$('pressure').oninput=update;update()}
+function density(){setup('Film cross-section','The inner circle and outer ring each cover half the area.','Estimating film density','What if the film is uneven?','I’d weigh the wafer before and after coating. The mass gain tells me the film mass. For volume, I’d measure thickness across the wafer.');let e=slider('edge','Outer ring thickness',60,140,80,5,' nm');
+function update(){let t=e(),avg=(100+t)/2,d=16.0e-3/(Math.PI*15**2*avg*1e-7);
+let s=T(280,32,'300 mm wafer  ·  16.0 mg film mass','dim')+R(40,155,480,39,'url(#waferEdge)')+R(110,95,340,60,mint)+R(40,155-t*.6,70,t*.6,gold)+R(450,155-t*.6,70,t*.6,gold)+T(280,80,'100 nm','mint')+T(75,142-t*.6,t+' nm')+T(485,142-t*.6,t+' nm')+T(280,181,'Silicon')+T(144,246,'Average thickness','dim')+T(411,246,'Average density','dim')+T(144,294,avg+' nm','big')+T(411,294,d.toFixed(2)+' g/cm³','big')+L(278,228,278,308);
+draw(s,'Central film thickness 100 nanometres, outer ring '+t+' nanometres.');note('Density = film mass ÷ film volume','Volume = coated area × average thickness. Here each region covers half the wafer, so I can average the two readings. For unequal areas, I’d give the larger region more weight. Mass is held fixed here. Depositing more film raises both mass and thickness.')}
+$('edge').oninput=update;update()}
+function xrr(){setup('','Schematic curve, not real data.','','How could I check the density?','X-ray reflectometry (XRR) reads density without weighing the wafer. X-rays skim the film at a very low angle, and the reflected signal forms this curve. More hydrogen left in the film usually means a lower density.');
+options(['Smooth film','Rough film','No XRR available?'],i=>{
+if(i===2){
+let s=R(62,176,96,12,'#8d8598',3)+R(102,188,16,30,'#8d8598')+R(58,218,104,44,'#57456b',7)+'<ellipse cx="110" cy="170" rx="62" ry="13" fill="url(#si)"/><ellipse cx="110" cy="165" rx="62" ry="13" fill="'+mint+'"/>'+T(110,246,'+ mg','mint')+C(290,205,66,blue);
+s+=C(290,205,3.5,'white')+[[8,20],[16,40],[24,60]].map(([n,r])=>rep(n,k=>C(290+r*Math.cos(k/n*6.283),205+r*Math.sin(k/n*6.283),2.6,'white'))).join('');
+s+=R(402,150,124,110,'#57456b',10)+T(464,190,'mass','mint')+L(424,205,504,205,'#efe6f7',2)+T(464,232,'volume','mint')+L(190,205,212,205,gold,3)+L(366,205,390,205,gold,3);
+s+=T(110,72,'Weigh','mint')+T(110,98,'before and after','dim')+T(290,72,'Map thickness','mint')+T(290,98,'at many points','dim')+T(464,72,'Calculate','mint')+T(464,98,'the density','dim');
+draw(s,'Weigh the wafer before and after, map the thickness at many points, then divide film mass by film volume');$('caption').textContent='A practical route when a site has no XRR.';
+note('Mass gain and a thickness map','Use the area-weighted average thickness, and report the uniformity with it. The balance matters: 100 nm of film on a 300 mm wafer weighs only about 18 mg.');return}
+$('caption').textContent='Schematic curve, not real data.';
+const X=a=>60+a*418,c=.23,f=(a,q)=>{const u=a-c;return u<0?70:Math.min(288,70+45*(1-Math.exp(-u*40))+(q?330:178)*u+(1-Math.exp(-u*30))*(q?13*Math.exp(-u*9):13)*Math.sin(u*6.283/.13))},
+curve=(q,k,w,o)=>'<path d="'+Array.from({length:221},(_,j)=>(j?'L':'M')+X(j*.005).toFixed(1)+' '+f(j*.005,q).toFixed(1)).join('')+'" fill="none" stroke="'+k+'" stroke-width="'+w+'" opacity="'+o+'"/>';
+let s=L(60,44,60,292)+L(60,292,528,292)+T(60,30,'Reflected X-rays','dim','start')+T(528,322,'X-ray angle','dim','end')+L(X(c),62,X(c),292,gold,1.5)+T(X(c)+10,62,'Drop point = density','','start');
+if(i)s+=curve(0,mint,2,.35)+curve(1,gold,4,1)+T(300,112,'Steep fall = roughness','','start');
+else{const a=X(c+.13*2.75),b=X(c+.13*3.75);s+=curve(0,mint,4,1)+L(a,162,a,118,gold)+L(b,184,b,118,gold)+L(a,122,b,122,gold,3)+T(a-28,106,'Wave spacing = thickness','','start')}
+draw(s,i?'A rough film gives a steeper curve with fading waves':'A smooth film gives a sharp drop followed by regular waves');
+note(...(i?['The waves fade','Bumps scatter X-rays away, so the signal falls faster. The drop point hardly moves, but thickness is harder to read. The faint line is the smooth film.']:['One scan, three answers','X-rays reflect from the top of the film and from the wafer below. The two reflections combine into waves, and a thicker film brings the waves closer together.']))})}
+const tabs=[['What each SPTS tool does',overview],['Gas pressure',pressure],['Film density',density],['Checking density',xrr]];
+$('steps2').innerHTML=tabs.map(t=>'<button>'+t[0]+'</button>').join('');const bs=[...$('steps2').children],show=i=>{bs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));tabs[i][1]()};bs.forEach((b,i)=>b.onclick=()=>show(i));show(0);window.__idea=show;
+}
+</script>
+</body></html>
